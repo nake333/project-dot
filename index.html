@@ -5,25 +5,142 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>PROJECT DOT — CASE 001</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PROJECT DOT — доступ к награде</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101512;color:#e5ebe5;font:16px/1.55 ui-monospace,Consolas,monospace;padding:18px}
-main{width:min(670px,100%);min-width:0;border:1px solid #3b4e42;background:#151b17;padding:clamp(20px,5vw,42px);border-radius:8px}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101512;color:#e5ebe5;font:16px/1.55 ui-monospace,Consolas,monospace;padding:24px}
+main{width:min(670px,100%);min-width:0;border:1px solid #3b4e42;background:#151b17;padding:clamp(22px,5vw,42px);border-radius:8px}
 header,footer{display:flex;justify-content:space-between;align-items:center;color:#9ebaa6;font-size:12px;letter-spacing:.11em}
-i{background:#96e6ac;border-radius:100%;height:12px;width:12px;display:inline-block;margin-right:8px}
-h1{font-size:clamp(24px,5vw,42px);line-height:1.15;letter-spacing:-.04em;margin:34px 0 16px}
-p{color:#a7c7b1;font-size:14px}
-footer{margin-top:42px}
+.dot{background:#96e6ac;border-radius:100%;height:12px;width:12px;display:inline-block;margin-right:8px}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.15;letter-spacing:-.04em;margin:26px 0 16px}
+h2{font-size:clamp(21px,4vw,27px);margin:4px 0 12px;line-height:1.25}
+p{margin:12px 0}
+#log{color:#a7c7b1;font-size:14px;min-height:6em;white-space:pre-wrap}
+#log.err{color:#ffb5a9}
+#reward{margin:22px 0 0;padding:20px;border:1px solid #5b9669;border-radius:5px;background:#1a2a1e}
+.label,.number{font-size:12px;color:#a6e6b3;text-transform:uppercase;letter-spacing:.1em}
+.item{border-top:1px solid #43644d;padding:14px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.number{width:100%}
+code{font:600 clamp(18px,3vw,23px)/1.35 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all;color:white;min-width:0}
+button,a{font:inherit}
+button{background:#a5e8b3;border:0;color:#142118;border-radius:4px;padding:10px 14px;font-size:14px;font-weight:bold;cursor:pointer}
+button:hover{background:#c1f7cd}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+a{color:#b7e9c2;text-underline-offset:.2em;display:inline-block;padding:6px 0}
+#instructions{margin:0;font-size:14px;color:#c0d8c6}
+#ending{margin:12px 0 0}
+footer{margin-top:24px}
+@media(max-width:520px){body{padding:10px;font-size:15px}main{padding:20px 14px}#reward{padding:14px}#log{font-size:13px}header,footer{font-size:11px;letter-spacing:.06em}.item button{width:100%}}
 </style>
 </head>
 <body>
 <main>
-<header><span><i></i>PROJECT DOT</span><span>CASE 001</span></header>
-<h1>Доступ пока закрыт.</h1>
-<p>[ … ] Ожидание начала сеанса.</p>
-<footer><span>SECRET SANTA // STANDBY</span><span>.</span></footer>
+<header><span><i class="dot"></i>PROJECT DOT</span><span>CASE 001</span></header>
+<h1 id="title" aria-live="polite">Проверка доступа</h1>
+<p id="log" aria-live="polite">Инициализация…</p>
+<noscript>Включи JavaScript для проверки адреса.</noscript>
+<section id="reward" hidden>
+<span class="label">Достижение разблокировано</span>
+<h2>Из ничего — что-то.</h2>
+<p id="giftname"></p>
+<div class="item">
+<span id="number1" class="number" hidden>Код 1 из 2</span>
+<code id="code"></code>
+<button id="copy" aria-live="polite">Копировать код</button>
+</div>
+<div class="item" id="second" hidden>
+<span class="number">Код 2 из 2</span>
+<code id="code2"></code>
+<button id="copy2" aria-live="polite">Копировать код 2</button>
+</div>
+<p id="instructions" hidden>Активируй оба кода по очереди. Сумма указана за оба.</p>
+<a id="activate" href="https://store.steampowered.com/account/redeemwalletcode/" target="_blank" rel="noopener noreferrer" hidden>Активировать в Steam</a>
+<p id="ending">В следующий раз напиши хотя бы два символа. С Новым годом!</p>
+</section>
+<footer><span>SECRET SANTA // END OF TRANSMISSION</span><span>.</span></footer>
 </main>
-</body>
-</html>
+<script>(function runTerminal(payload) {
+  const $ = id => document.getElementById(id);
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  let seq = 0;
+  function clearReward() {
+    ++seq;
+    $('reward').hidden = $('activate').hidden = true;
+    $('second').hidden = $('number1').hidden = $('instructions').hidden = true;
+    $('giftname').textContent = $('code').textContent = $('code2').textContent = '';
+    $('copy').textContent = 'Копировать код';
+    $('copy2').textContent = 'Копировать код 2';
+  }
+  async function boot() {
+    clearReward();
+    const run = seq;
+    $('title').textContent = 'Проверка доступа';
+    $('log').className = '';
+    $('log').textContent = 'Инициализация…';
+    try {
+      const token = location.hash.slice(1);
+      if (!token) throw Error();
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+      const key = await crypto.subtle.importKey('raw', digest, 'AES-GCM', false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:bytes(payload.iv)}, key, bytes(payload.data));
+      const gift = JSON.parse(new TextDecoder().decode(plain));
+      const codes = gift.codes || [gift.code];
+      if (run !== seq) return;
+      const lines = [
+        '[ OK ] Пожелание пользователя: .',
+        '[ OK ] Ручной ввод успешно пройден.',
+        '[ OK ] Смысл точки восстановлен.',
+        '[ OK ] Подарок обнаружен.'
+      ];
+      $('log').textContent = '';
+      for (const line of lines) {
+        if (run !== seq) return;
+        $('log').textContent += line + '\n';
+        await new Promise(resolve => setTimeout(resolve, 350));
+      }
+      if (run !== seq) return;
+      $('title').textContent = 'Доступ разрешён.';
+      $('giftname').textContent = gift.name;
+      $('code').textContent = codes[0];
+      if (codes.length === 2) {
+        $('second').hidden = $('number1').hidden = $('instructions').hidden = false;
+        $('code2').textContent = codes[1];
+        $('copy').textContent = 'Копировать код 1';
+      }
+      $('activate').hidden = !gift.steam;
+      $('reward').hidden = false;
+    } catch {
+      if (run !== seq) return;
+      $('title').textContent = 'Ошибка 403: точка не найдена';
+      $('log').className = 'err';
+      $('log').textContent = 'Код доступа неверен или отсутствует.\nПроверь регистр букв, цифры и знаки после #.\nНе сдавайся. Ты уже почти у цели.';
+    }
+  }
+  function bindCopy(button, code, number) {
+    button.addEventListener('click', async () => {
+      if ($('reward').hidden || !code.textContent) return;
+      const run = seq;
+      const suffix = $('second').hidden ? '' : ' ' + number;
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        if (run === seq) button.textContent = 'Код' + suffix + ' скопирован';
+      } catch {
+        if (run !== seq) return;
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = 'Код' + suffix + ' выделен — Ctrl+C';
+      }
+    });
+  }
+  bindCopy($('copy'), $('code'), 1);
+  bindCopy($('copy2'), $('code2'), 2);
+  window.addEventListener('hashchange', boot);
+  window.addEventListener('pagehide', clearReward);
+  window.addEventListener('pageshow', event => { if (event.persisted) boot(); });
+  boot();
+})({"iv":"X3VbwkLxoCoKEDQi","data":"jAkpBqfMmEog21wjTAKCeBAnUkO+5DzpkJtEoVzJpdnEd0On3+pltjKbIxCyFPdKuQmCSwg5SZqd4HVnuij1UUXWJ1SH84gZVNNddR6Mo9MS1gIBqGie9ErhhKAg6WoHtcnp9fwbvewwcmCnXmmCZsSyAq5lTC9TN/gR+gCJhg=="});</script></body></html>
